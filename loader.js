@@ -2,10 +2,10 @@ class header extends HTMLElement {
   connectedCallback() {
     this.innerHTML = `
         <div class="header">
-          <a href="/tacnews/"><img src='/tacnews/logo.svg'></a>
-          <a href="/tacnews/"><span>About</span></a>
-          <a href="/tacnews/"><span>News</span></a>
-          <a href="/tacnews/news/feed.xml"><span>RSS</span></a>
+          <a href="./"><img src='./logo.svg'></a>
+          <a href="./"><span>About</span></a>
+          <a href="./"><span>News</span></a>
+          <a href="./news/feed.xml"><span>RSS</span></a>
         </div>
         `;
   }
