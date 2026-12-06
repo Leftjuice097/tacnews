@@ -1,0 +1,46 @@
+body {
+    margin: 0
+}
+
+.header {
+    background-color: #1e1633;
+    color: white;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.a {
+    margin: 30px;
+}
+
+.a h1, .a p {
+    margin: 0;
+}
+
+.a p {
+    margin-bottom: 24px;
+}
+
+.a h1 {
+    color: #253c9b;
+}
+
+.header span {
+    padding: 30px;
+    font-size: 35px;
+    color: white;
+}
+
+* {
+    font-family: "Dungeon";
+    text-decoration: none;
+}
+
+@font-face {
+    font-family: "Dungeon";
+    src: url("Dungeon.ttf") format("truetype");
+    font-weight: normal;
+    font-style: normal;
+    font-display: swap;
+}
