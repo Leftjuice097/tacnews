@@ -44,3 +44,44 @@ body {
     font-style: normal;
     font-display: swap;
 }
+
+#hi {
+    align-items: flex-start;
+    display: flex;
+    flex-direction: column;
+}
+
+#hi textarea, #hi input {
+    width: 98%;
+}
+
+#hi textarea {
+    height: 475px;
+}
+
+#hi button {
+    background-color: #253c9b;
+    border: none;
+    color: white;
+    margin-top: 5px;
+}
+
+hr {
+    border: none;
+    border-top: 2px solid #00000019;
+    border-left: 2px solid #00000019;
+}
+
+.g {
+    display: flex;
+}
+.g .ab {
+    width: 63%
+}
+
+#es {
+    background-color: yellow;
+    text-align: center;
+    color: black;
+    padding: 8px
+}

@@ -1,0 +1,122 @@
+const e = window.location.pathname.includes("/news/") ? "../" : "./";
+
+class header extends HTMLElement {
+  connectedCallback() {
+    this.innerHTML = `
+        <div class="header">
+          <a href="../index.html"><img src='../logo.svg'></a>
+          <a href="../about.html"><span>About</span></a>
+          <a href="../news.html"><span>News</span></a>
+          <a href="./news/feed.xml"><span>RSS</span></a>
+        </div>
+        `;
+  }
+}
+customElements.define("h-r", header)
+
+//
+fetch(`${e}/news/feed.xml`)
+.then(a => a.text())
+.then(b => new DOMParser().parseFromString(b, "text/xml"))
+.then(c => {
+  const bro = document.getElementById("tt");
+
+  if (bro) {
+    c.querySelectorAll("item").forEach(i => {
+      const y = i.querySelector("title")?.textContent || "n";
+      const s = slug(y);
+
+      bro.innerHTML += `<h1><a href="news/sect.html?s=${s}">${y}</a></h1>`
+    })}
+})
+//
+
+/*
+fetch("./news/feed.xml")
+.then(a => a.text())
+.then(b => new DOMParser().parseFromString(b, "text/xml"))
+.then(c => {
+  const a = document.getElementById("news");
+  const y = Number(a.dataset.item);
+  const i = c.querySelectorAll("item")[y]
+
+  if (i) {
+    const r = i.querySelector("pubDate").textContent
+    let t = ''
+
+    if (r) {
+      const d = new Date(r);
+      const hh = String(d.getHours()).padStart(2, "0");
+      const mm = String(d.getMinutes()).padStart(2, "0");
+      const dayName = d.toLocaleDateString("en-GB", { weekday: "short" });
+      const dateStr = d.toLocaleDateString("en-GB", {
+        day: "numeric",
+        month: "short",
+        year: "numeric"
+      });
+      t = `${hh}:${mm} ${dayName}, ${dateStr}`;
+    }
+
+    const e = i.querySelector("title").textContent;
+    const f = i.querySelector("description").textContent;
+    a.innerHTML += `
+      <div style="display: flex; justify-content: space-between; align-items: flex-end">
+        <h1 style="font-size: 63px">${e}</h1>
+        <p style="color: rgba(0,0,0,0.3)">${t}</p>
+      </div>
+      <hr>
+      <p>${f}</p>
+    `;
+  }
+})
+*/
+
+function slug(t){
+  return t.toLowerCase().trim().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "");
+}
+
+const brt = new URLSearchParams(window.location.search)
+const slu = brt.get("s")
+  fetch(`${e}/news/feed.xml`)
+  .then(a => a.text())
+  .then(b => new DOMParser().parseFromString(b, "text/xml"))
+  .then(c => {
+    const n = document.getElementById("new")
+    const i = Array.from(c.querySelectorAll("item"))
+
+    const r = i.find(ig => {
+      const t = ig.querySelector("title")?.textContent || "";
+      return slug(t) === slu;
+    })
+
+    if (r) {
+      const r2 = r.querySelector("title")?.textContent || "n";
+      const r3 = r.querySelector("description")?.textContent || "a";
+      const r4 = () => {
+        const f = r.querySelector("pubDate")?.textContent || "Fri, 01 Sep 1939 04:44:52 +0100";
+        const d = new Date(f);
+        const hh = String(d.getHours()).padStart(2, "0");
+        const mm = String(d.getMinutes()).padStart(2, "0");
+        const nn = d.toLocaleDateString("en-GB", {weekday: "short"});
+        const yy = d.toLocaleDateString("en-GB", {
+          day: "numeric",
+          month: "short",
+          year: "numeric"
+        });
+        return `${hh}:${mm}, ${nn} ${yy}`
+      }
+
+      document.title = `${r2} - TAC News Central`
+      n.innerHTML = `
+        <div style="display: flex; justify-content: space-between;">
+        <h1>${r2}</h1>
+        <p style="color: rgba(0,0,0,0.25)">${r4()}</p>
+        </div>
+        <hr>
+        <p>${r3}</p>
+        <p><a href="../../">&larr; Back to News</a></p>
+      `
+    } else {
+      n.innerHTML = `<h1>Not found!</h1>`
+    }
+  })

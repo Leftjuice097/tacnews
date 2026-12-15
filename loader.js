@@ -1,54 +1,84 @@
-class header extends HTMLElement {
-  connectedCallback() {
-    this.innerHTML = `
-        <div class="header">
-          <a href="./"><img src='./logo.svg'></a>
-          <a href="./"><span>About</span></a>
-          <a href="./"><span>News</span></a>
-          <a href="./news/feed.xml"><span>RSS</span></a>
-        </div>
-        `;
+// patrol loader
+
+(function () {
+  var base = window.location.pathname.indexOf("/news/") !== -1 ? "../" : "./";
+
+  function es() {
+    var q = window.location.search;
+    if (q.indexOf("es2=1") !== -1) return "ES2/1";
+    if (q.indexOf("es3=1") !== -1) return "ES3";
+    if (q.indexOf("es4=1") !== -1) return "ES4";
+    if (q.indexOf("es5=1") !== -1) return "ES5";
+
+    try {
+      eval("(function(){ var a = function(x){ return x; }; })");
+      eval("const _es6_test = (x = 1) => `${x}`; class _ES6Class {};");
+      if (typeof window.fetch === "function" && typeof window.customElements !== "undefined") {
+        return "ES6";
+      }
+    } catch (e1) {}
+
+    try {
+      if (Array.prototype.forEach && String.prototype.trim && JSON.parse) {
+        return "ES5";
+      }
+    } catch (e2) {}
+
+    try {
+      var r = new RegExp("a");
+      if (r.test("a") && [].push) {
+        return "ES3";
+      }
+    } catch (e3) {}
+
+    return "ES2/1";
   }
-}
-customElements.define("h-r", header)
 
+  var loader = es()
+  function injectScript(f, fl) {
+    var s = document.createElement("script");
+    s.src = base + f;
 
-//
-fetch("feed.xml")
-.then(a => a.text())
-.then(b => new DOMParser().parseFromString(b, "text/xml"))
-.then(c => {
-  const a = document.getElementById("news");
-  const y = Number(a.dataset.item);
-  const i = c.querySelectorAll("item")[y]
-
-  if (i) {
-    const r = i.querySelector("pubDate").textContent
-    let t = ''
-
-    if (r) {
-      const d = new Date(r);
-      const hh = String(d.getHours()).padStart(2, "0");
-      const mm = String(d.getMinutes()).padStart(2, "0");
-      const dayName = d.toLocaleDateString("en-GB", { weekday: "short" });
-      const dateStr = d.toLocaleDateString("en-GB", {
-        day: "numeric",
-        month: "short",
-        year: "numeric"
-      });
-      t = `${hh}:${mm} ${dayName}, ${dateStr}`;
+    if (fl) {
+      s.onerror = function () {
+        injectScript(fl, null);
+      };
     }
 
-    const e = i.querySelector("title").textContent;
-    const f = i.querySelector("description").textContent;
-    a.innerHTML += `
-      <div style="display: flex; justify-content: space-between; align-items: flex-end">
-        <h1 style="font-size: 63px">${e}</h1>
-        <p style="color: rgba(0,0,0,0.3)">${t}</p>
-      </div>
-      <hr>
-      <p>${f}</p>
-    `;
+    (document.body || document.documentElement).appendChild(s);
   }
-})
-//
+
+  function estop() {
+    var g = document.createElement("div")
+    g.id = "es"
+    g.innerHTML = "Your browser does not support ES6 JavaScript. It has been converted to an " + loader + " compatible format."
+    document.body.insertBefore(g, document.body.firstChild);
+  }
+
+  if (loader == "ES6") {
+    injectScript("js-comp/libes6.js", "js-comp/libes5.js");
+  } else {
+    estop();
+    if (loader =="ES5") {
+      injectScript("js-comp/libes5.js", null);
+    } else if (loader =="ES4") {
+      injectScript("js-comp/libes4.js", null);
+    } else if (loader =="ES3") {
+      injectScript("js-comp/libes3.js", null);
+    } else {
+      console.log("seek help.")
+    }
+  }
+
+  if (loader == "ES2/1") {
+    var root = base + "es2or1.html";
+    if (window.location.replace) {
+      window.location.replace(root);
+    } else {
+      window.location.href = root;
+    }
+  }
+  console.log(es())
+})();
+
+// partially coded from AI for compatibility purposes because idk how tf do I convert a ES6 to ES5 and lower when I've already used a bunch of ES2020 features
