@@ -1,15 +1,15 @@
-// patrol loader
+﻿// patrol loader
 
 (function () {
   var base = window.location.pathname.indexOf("/news/") !== -1 ? "../" : "./";
 
   function es() {
-    var q = window.location.search;
+    /*var q = window.location.search;
     if (q.indexOf("es2=1") !== -1) return "ES2/1";
     if (q.indexOf("es3=1") !== -1) return "ES3";
     if (q.indexOf("es4=1") !== -1) return "ES4";
     if (q.indexOf("es5=1") !== -1) return "ES5";
-
+    */
     try {
       eval("(function(){ var a = function(x){ return x; }; })");
       eval("const _es6_test = (x = 1) => `${x}`; class _ES6Class {};");
@@ -48,17 +48,19 @@
     (document.body || document.documentElement).appendChild(s);
   }
 
-  function estop() {
-    var g = document.createElement("div")
-    g.id = "es"
-    g.innerHTML = "Your browser does not support ES6 JavaScript. It has been converted to an " + loader + " compatible format."
+  function estop(e) {
+    var g = document.createElement("div");
+    g.id = "es";
+    g.innerHTML = (e === "ES3")
+    ? "Your browser does not support ES6 JavaScript. It has been converted to an " + e + " compatible format. Experience will be reduced."
+    : "Your browser does not support ES6 JavaScript. It has been converted to an " + e + " compatible format.";
     document.body.insertBefore(g, document.body.firstChild);
   }
 
   if (loader == "ES6") {
     injectScript("js-comp/libes6.js", "js-comp/libes5.js");
   } else {
-    estop();
+    estop(loader);
     if (loader =="ES5") {
       injectScript("js-comp/libes5.js", null);
     } else if (loader =="ES4") {

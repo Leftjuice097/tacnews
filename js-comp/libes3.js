@@ -2,19 +2,30 @@ var e = window.location.pathname.indexOf("/news/") !== -1 ? "../" : "./";
 
 document.createElement("h-r");
 
-function renderHeaders() {
-  var headers = document.getElementsByTagName("h-r");
-  var headerHTML =
-  '<div class="header">' +
-  '<a href="../index.html"><img src="../logo.svg"></a>' +
-  '<a href="../about.html"><span>About</span></a>' +
-  '<a href="../news.html"><span>News</span></a>' +
-  '<a href="./news/feed.xml"><span>RSS</span></a>' +
-  '</div>';
+function mountCustomElement(tagName, htmlContent) {
+  var elements = document.getElementsByTagName(tagName);
+  for (var i = elements.length - 1; i >= 0; i--) {
+    var el = elements[i];
+    var wrapper = document.createElement("div");
+    wrapper.className = tagName + "-mount";
+    wrapper.innerHTML = htmlContent;
 
-  for (var idx = 0; idx < headers.length; idx++) {
-    headers[idx].innerHTML = headerHTML;
+    if (el.parentNode) {
+      el.parentNode.replaceChild(wrapper, el);
+    }
   }
+}
+
+function renderHeaders() {
+  var headerHTML =
+    '<div class="header">' +
+    '<a href="' + e + 'index.html"><img src="' + e + 'logo.svg" alt="Logo"></a>' +
+    '<a href="' + e + 'about.html"><span>About</span></a>' +
+    '<a href="' + e + 'news.html"><span>News</span></a>' +
+    '<a href="' + e + 'news/feed.xml"><span>RSS</span></a>' +
+    '</div>';
+
+  mountCustomElement("h-r", headerHTML);
 }
 
 function getTagText(parent, tagName, fallback) {
@@ -78,15 +89,13 @@ function slug(t) {
   return t.toLowerCase().replace(/^\s+|\s+$/g, "").replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "");
 }
 
-function renderXMLData(xmlDoc, bro, n) {
-  var items = xmlDoc.getElementsByTagName("item");
-
+function renderItemsList(itemList, bro, n) {
   if (bro) {
     var listHTML = "";
-    for (var idx = 0; idx < items.length; idx++) {
-      var y = getTagText(items[idx], "title", "n");
+    for (var idx = 0; idx < itemList.length; idx++) {
+      var y = itemList[idx].title;
       var s = slug(y);
-      listHTML += '<h1><a href="news/sect.html?s=' + s + '">' + y + '</a></h1>';
+      listHTML += '<h1><a href="' + e + 'news/sect.html?s=' + s + '">' + y + '</a></h1>';
     }
     bro.innerHTML += listHTML;
   }
@@ -95,39 +104,59 @@ function renderXMLData(xmlDoc, bro, n) {
     var slu = getQueryParam("s");
     var r = null;
 
-    for (var j = 0; j < items.length; j++) {
-      var t = getTagText(items[j], "title", "");
-      if (slug(t) === slu) {
-        r = items[j];
+    for (var j = 0; j < itemList.length; j++) {
+      if (slug(itemList[j].title) === slu) {
+        r = itemList[j];
         break;
       }
     }
 
     if (r) {
-      var r2 = getTagText(r, "title", "n");
-      var r3 = getTagText(r, "description", "a");
-      var f = getTagText(r, "pubDate", "Fri, 01 Sep 1939 04:44:52 +0100");
-      var r4Text = formatPubDate(f);
+      var r4Text = formatPubDate(r.pubDate);
 
-      document.title = r2;
+      document.title = r.title;
       n.innerHTML =
-      '<div style="width: 100%; overflow: hidden;">' +
-      '<h1 style="float: left; margin: 0;">' + r2 + '</h1>' +
-      '<p style="float: right; color: #888888;">' + r4Text + '</p>' +
-      '</div>' +
-      '<div style="clear: both;"></div>' +
-      '<hr>' +
-      '<p>' + r3 + '</p>' +
-      '<p><a href="../../">&larr; Back to News</a></p>';
+        '<div style="width: 100%; overflow: hidden;">' +
+        '<h1 style="float: left; margin: 0;">' + r.title + '</h1>' +
+        '<p style="float: right; color: #888888;">' + r4Text + '</p>' +
+        '</div>' +
+        '<div style="clear: both;"></div>' +
+        '<hr>' +
+        '<p>' + r.description + '</p>' +
+        '<p><a href="' + e + 'index.html">&larr; Back to News</a></p>';
     } else {
       n.innerHTML = '<h1>Not found!</h1>';
     }
   }
 }
 
+function renderXMLData(xmlDoc, bro, n) {
+  var items = xmlDoc.getElementsByTagName("item");
+  var parsed = [];
+  for (var i = 0; i < items.length; i++) {
+    parsed.push({
+      title: getTagText(items[i], "title", "n"),
+      description: getTagText(items[i], "description", "a"),
+      pubDate: getTagText(items[i], "pubDate", "Fri, 01 Sep 1939 04:44:52 +0100")
+    });
+  }
+  renderItemsList(parsed, bro, n);
+}
+
+function extractRawTag(block, tag, fallback) {
+  var open = "<" + tag + ">";
+  var close = "</" + tag + ">";
+  var s = block.indexOf(open);
+  var end = block.indexOf(close);
+  if (s === -1 || end === -1) return fallback;
+  return block.substring(s + open.length, end);
+}
+
 function getXHR() {
   if (typeof XMLHttpRequest !== "undefined") {
-    return new XMLHttpRequest();
+    try {
+      return new XMLHttpRequest();
+    } catch (err0) {}
   }
   if (typeof ActiveXObject !== "undefined") {
     try {
@@ -143,14 +172,35 @@ function getXHR() {
 
 function loadFeedIframe(bro, n) {
   var iframe = document.createElement("iframe");
-  iframe.style.display = "none";
+  iframe.style.width = "1px";
+  iframe.style.height = "1px";
+  iframe.style.visibility = "hidden";
   iframe.src = e + "news/feed.xml";
 
   iframe.onload = function() {
-    var xmlDoc = iframe.contentDocument || (iframe.contentWindow && iframe.contentWindow.document);
-    if (xmlDoc) {
-      renderXMLData(xmlDoc, bro, n);
-    }
+    try {
+      var xmlDoc = iframe.contentDocument || (iframe.contentWindow && iframe.contentWindow.document);
+      if (!xmlDoc) return;
+
+      if (xmlDoc.getElementsByTagName("item").length > 0) {
+        renderXMLData(xmlDoc, bro, n);
+        return;
+      }
+
+      var raw = (xmlDoc.body && (xmlDoc.body.innerText || xmlDoc.body.textContent)) || "";
+      if (raw.indexOf("<item>") !== -1) {
+        var parts = raw.split("<item>");
+        var parsed = [];
+        for (var i = 1; i < parts.length; i++) {
+          parsed.push({
+            title: extractRawTag(parts[i], "title", "n"),
+            description: extractRawTag(parts[i], "description", "a"),
+            pubDate: extractRawTag(parts[i], "pubDate", "Fri, 01 Sep 1939 04:44:52 +0100")
+          });
+        }
+        renderItemsList(parsed, bro, n);
+      }
+    } catch (err) {}
   };
 
   (document.body || document.documentElement).appendChild(iframe);
@@ -176,10 +226,14 @@ function loadFeed() {
     if (xhr.readyState === 4 && xhr.status === 200) {
       var xmlDoc = xhr.responseXML;
       if (!xmlDoc && typeof DOMParser !== "undefined") {
-        xmlDoc = new DOMParser().parseFromString(xhr.responseText, "text/xml");
+        try {
+          xmlDoc = new DOMParser().parseFromString(xhr.responseText, "text/xml");
+        } catch (err) {}
       }
-      if (xmlDoc) {
+      if (xmlDoc && xmlDoc.getElementsByTagName("item").length > 0) {
         renderXMLData(xmlDoc, bro, n);
+      } else {
+        loadFeedIframe(bro, n);
       }
     }
   };
