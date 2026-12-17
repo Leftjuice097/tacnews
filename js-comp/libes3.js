@@ -1,31 +1,26 @@
 var e = window.location.pathname.indexOf("/news/") !== -1 ? "../" : "./";
 
-document.createElement("h-r");
+function renderHeaders() {
+  var hrDiv = document.getElementById("hr");
 
-function mountCustomElement(tagName, htmlContent) {
-  var elements = document.getElementsByTagName(tagName);
-  for (var i = elements.length - 1; i >= 0; i--) {
-    var el = elements[i];
-    var wrapper = document.createElement("div");
-    wrapper.className = tagName + "-mount";
-    wrapper.innerHTML = htmlContent;
-
-    if (el.parentNode) {
-      el.parentNode.replaceChild(wrapper, el);
+  if (!hrDiv) {
+    hrDiv = document.createElement("div");
+    hrDiv.id = "hr";
+    var target = document.body || document.documentElement;
+    if (target.firstChild) {
+      target.insertBefore(hrDiv, target.firstChild);
+    } else {
+      target.appendChild(hrDiv);
     }
   }
-}
 
-function renderHeaders() {
-  var headerHTML =
-    '<div class="header">' +
-    '<a href="' + e + 'index.html"><img src="' + e + 'logo.svg" alt="Logo"></a>' +
-    '<a href="' + e + 'about.html"><span>About</span></a>' +
-    '<a href="' + e + 'news.html"><span>News</span></a>' +
-    '<a href="' + e + 'news/feed.xml"><span>RSS</span></a>' +
-    '</div>';
-
-  mountCustomElement("h-r", headerHTML);
+  hrDiv.innerHTML =
+  '<div class="header">' +
+  '<a href="' + e + 'index.html"><img src="' + e + 'logo.svg" onerror="this.onerror=null;this.src=\'' + e + 'logo.png\';" alt="Logo"></a>' +
+  '<a href="' + e + 'about.html"><span>About</span></a>' +
+  '<a href="' + e + 'news.html"><span>News</span></a>' +
+  '<a href="' + e + 'news/feed.xml"><span>RSS</span></a>' +
+  '</div>';
 }
 
 function getTagText(parent, tagName, fallback) {
@@ -45,111 +40,17 @@ function getTagText(parent, tagName, fallback) {
   return fallback;
 }
 
-function getQueryParam(name) {
-  var search = window.location.search.substring(1);
-  var pairs = search.split("&");
-  for (var idx = 0; idx < pairs.length; idx++) {
-    var pair = pairs[idx].split("=");
-    var key = typeof decodeURIComponent === "function" ? decodeURIComponent(pair[0]) : unescape(pair[0]);
-    if (key === name) {
-      if (!pair[1]) {
-        return "";
-      }
-      var rawVal = pair[1].replace(/\+/g, " ");
-      return typeof decodeURIComponent === "function" ? decodeURIComponent(rawVal) : unescape(rawVal);
-    }
-  }
-  return null;
-}
-
-function padZero(num) {
-  return num < 10 ? "0" + num : String(num);
-}
-
-function formatPubDate(dateStr) {
-  var d = new Date(dateStr);
-  if (isNaN(d.getTime())) {
-    return dateStr;
-  }
-
-  var days = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
-  var months = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
-
-  var hh = padZero(d.getHours());
-  var mm = padZero(d.getMinutes());
-  var nn = days[d.getDay()];
-  var dayNum = d.getDate();
-  var monthStr = months[d.getMonth()];
-  var yearNum = d.getFullYear();
-
-  return hh + ":" + mm + ", " + nn + " " + dayNum + " " + monthStr + " " + yearNum;
-}
-
-function slug(t) {
-  return t.toLowerCase().replace(/^\s+|\s+$/g, "").replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "");
-}
-
-function renderItemsList(itemList, bro, n) {
-  if (bro) {
-    var listHTML = "";
-    for (var idx = 0; idx < itemList.length; idx++) {
-      var y = itemList[idx].title;
-      var s = slug(y);
-      listHTML += '<h1><a href="' + e + 'news/sect.html?s=' + s + '">' + y + '</a></h1>';
-    }
-    bro.innerHTML += listHTML;
-  }
-
-  if (n) {
-    var slu = getQueryParam("s");
-    var r = null;
-
-    for (var j = 0; j < itemList.length; j++) {
-      if (slug(itemList[j].title) === slu) {
-        r = itemList[j];
-        break;
-      }
-    }
-
-    if (r) {
-      var r4Text = formatPubDate(r.pubDate);
-
-      document.title = r.title;
-      n.innerHTML =
-        '<div style="width: 100%; overflow: hidden;">' +
-        '<h1 style="float: left; margin: 0;">' + r.title + '</h1>' +
-        '<p style="float: right; color: #888888;">' + r4Text + '</p>' +
-        '</div>' +
-        '<div style="clear: both;"></div>' +
-        '<hr>' +
-        '<p>' + r.description + '</p>' +
-        '<p><a href="' + e + 'index.html">&larr; Back to News</a></p>';
-    } else {
-      n.innerHTML = '<h1>Not found!</h1>';
-    }
-  }
-}
-
-function renderXMLData(xmlDoc, bro, n) {
+function renderXMLData(xmlDoc, bro) {
+  if (!bro) return;
   var items = xmlDoc.getElementsByTagName("item");
-  var parsed = [];
-  for (var i = 0; i < items.length; i++) {
-    parsed.push({
-      title: getTagText(items[i], "title", "n"),
-      description: getTagText(items[i], "description", "a"),
-      pubDate: getTagText(items[i], "pubDate", "Fri, 01 Sep 1939 04:44:52 +0100")
-    });
-  }
-  renderItemsList(parsed, bro, n);
-}
+  var listHTML = "";
 
-function extractRawTag(block, tag, fallback) {
-  var open = "<" + tag + ">";
-  var close = "</" + tag + ">";
-  var s = block.indexOf(open);
-  var end = block.indexOf(close);
-  if (s === -1 || end === -1) return fallback;
-  return block.substring(s + open.length, end);
+  for (var idx = 0; idx < items.length; idx++) {
+    var y = getTagText(items[idx], "title", "n");
+    listHTML += '<h1><a href="' + e + 'news/feed.xml">' + y + '</a></h1>';
+  }
+
+  bro.innerHTML += listHTML;
 }
 
 function getXHR() {
@@ -170,70 +71,51 @@ function getXHR() {
   return null;
 }
 
-function loadFeedIframe(bro, n) {
+function loadFeedIframe(bro) {
   var iframe = document.createElement("iframe");
-  iframe.style.width = "1px";
-  iframe.style.height = "1px";
-  iframe.style.visibility = "hidden";
+  iframe.style.width = "100%";
+  iframe.style.height = "600px";
+  iframe.style.border = "none";
   iframe.src = e + "news/feed.xml";
 
-  iframe.onload = function() {
-    try {
-      var xmlDoc = iframe.contentDocument || (iframe.contentWindow && iframe.contentWindow.document);
-      if (!xmlDoc) return;
-
-      if (xmlDoc.getElementsByTagName("item").length > 0) {
-        renderXMLData(xmlDoc, bro, n);
-        return;
-      }
-
-      var raw = (xmlDoc.body && (xmlDoc.body.innerText || xmlDoc.body.textContent)) || "";
-      if (raw.indexOf("<item>") !== -1) {
-        var parts = raw.split("<item>");
-        var parsed = [];
-        for (var i = 1; i < parts.length; i++) {
-          parsed.push({
-            title: extractRawTag(parts[i], "title", "n"),
-            description: extractRawTag(parts[i], "description", "a"),
-            pubDate: extractRawTag(parts[i], "pubDate", "Fri, 01 Sep 1939 04:44:52 +0100")
-          });
-        }
-        renderItemsList(parsed, bro, n);
-      }
-    } catch (err) {}
-  };
-
-  (document.body || document.documentElement).appendChild(iframe);
+  if (bro) {
+    bro.appendChild(iframe);
+  }
 }
 
 function loadFeed() {
   var bro = document.getElementById("tt");
-  var n = document.getElementById("new");
-
-  if (!bro && !n) {
+  if (!bro) {
     return;
   }
 
   var xhr = getXHR();
   if (!xhr) {
-    loadFeedIframe(bro, n);
+    loadFeedIframe(bro);
     return;
   }
 
   xhr.open("GET", e + "news/feed.xml", true);
 
   xhr.onreadystatechange = function() {
-    if (xhr.readyState === 4 && xhr.status === 200) {
+    if (xhr.readyState === 4 && (xhr.status === 200 || xhr.status === 0)) {
       var xmlDoc = xhr.responseXML;
-      if (!xmlDoc && typeof DOMParser !== "undefined") {
+      if ((!xmlDoc || xmlDoc.getElementsByTagName("item").length === 0) && typeof ActiveXObject !== "undefined") {
+        try {
+          xmlDoc = new ActiveXObject("Microsoft.XMLDOM");
+          xmlDoc.async = false;
+          xmlDoc.loadXML(xhr.responseText);
+        } catch (err1) {}
+      }
+      if ((!xmlDoc || xmlDoc.getElementsByTagName("item").length === 0) && typeof DOMParser !== "undefined") {
         try {
           xmlDoc = new DOMParser().parseFromString(xhr.responseText, "text/xml");
-        } catch (err) {}
+        } catch (err2) {}
       }
       if (xmlDoc && xmlDoc.getElementsByTagName("item").length > 0) {
-        renderXMLData(xmlDoc, bro, n);
+        renderXMLData(xmlDoc, bro);
       } else {
-        loadFeedIframe(bro, n);
+        loadFeedIframe(bro);
       }
     }
   };

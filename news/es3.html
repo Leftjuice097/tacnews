@@ -1,0 +1,25 @@
+<div class="header">
+    <a href="/index.html">Home</a>
+    <a href="/about.html">About</a>
+    <a href="/news.html">News</a>
+    <a href="/news/feed.xml">RSS</a>
+</div>
+
+<h1>NEWS BROWSING IN ES3 ENVIROMENTS ARE BROKEN. YOU ARE GREETED WITH AN XML INSTEAD.</h1>
+<pre id="xml"></pre>
+
+<script type="text/javascript">
+(function() {
+    var a = document.getElementById("xml")
+    var b = new XMLHttpRequest()
+    b.open("GET", "feed.xml", true)
+    b.onreadystatechange = function () {
+        if (b.readyState === 4) {
+            if (b.status === 200 || b.status === 0) {a.innerText = b.responseText}
+        } else {
+            a.innerText = "error"
+        }
+    }
+    b.send(null)
+})();
+</script>

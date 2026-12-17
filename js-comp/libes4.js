@@ -108,7 +108,7 @@ function loadFeed() {
           var f = getTagText(r, "pubDate", "Fri, 01 Sep 1939 04:44:52 +0100");
           var r4Text = formatPubDate(f);
 
-          document.title = r2;
+          document.title = r2 + " - TAC News Central";
           n.innerHTML =
           '<div style="width: 100%; overflow: hidden;">' +
           '<h1 style="float: left; margin: 0;">' + r2 + '</h1>' +
