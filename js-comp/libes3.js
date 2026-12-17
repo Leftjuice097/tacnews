@@ -16,7 +16,7 @@ function renderHeaders() {
 
   hrDiv.innerHTML =
   '<div class="header">' +
-  '<a href="' + e + 'index.html"><img src="' + e + 'logo.svg" onerror="this.onerror=null;this.src=\'' + e + 'logo.png\';" alt="Logo"></a>' +
+  '<a href="' + e + 'index.html"><img src="' + e + 'logo.svg"' +
   '<a href="' + e + 'about.html"><span>About</span></a>' +
   '<a href="' + e + 'news.html"><span>News</span></a>' +
   '<a href="' + e + 'news/feed.xml"><span>RSS</span></a>' +

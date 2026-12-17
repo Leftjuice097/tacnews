@@ -4,10 +4,10 @@ function renderHeaders() {
   var headers = document.getElementsByTagName("h-r");
   var headerHTML =
   '<div class="header">' +
-  '<a href="../index.html"><img src="../logo.svg"></a>' +
-  '<a href="../about.html"><span>About</span></a>' +
-  '<a href="../news.html"><span>News</span></a>' +
-  '<a href="./news/feed.xml"><span>RSS</span></a>' +
+  '<a href="' + e + 'index.html"><img src="' + e + 'logo.svg"></a>' +
+  '<a href="' + e + 'about.html"><span>About</span></a>' +
+  '<a href="' + e + 'news.html"><span>News</span></a>' +
+  '<a href="' + e + 'news/feed.xml"><span>RSS</span></a>' +
   '</div>';
 
   for (var idx = 0; idx < headers.length; idx++) {
