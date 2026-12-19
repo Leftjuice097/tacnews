@@ -1,5 +1,15 @@
-body {
+@import url('https://fonts.googleapis.com/css2?family=Exo+2:ital,wght@0,100..900;1,100..900&family=Titillium+Web:ital,wght@0,200;0,300;0,400;0,600;0,700;0,900;1,200;1,300;1,400;1,600;1,700&display=swap');
+
+body, .a h1, .a p, ul, li, .newsp h2 {
     margin: 0
+}
+
+.newsp p {
+    color: grey
+}
+
+#new {
+    white-space: pre-wrap;
 }
 
 .header {
@@ -10,12 +20,27 @@ body {
     justify-content: center;
 }
 
-.a {
-    margin: 30px;
+footer {
+    display: flex;
+    flex-direction: column;
+    background-color: #1e1633e2;
+    padding: 20px 30px;
+    color: white;
+    position: fixed;
+    bottom: 0;
+    right: 0;
+    height: 30px;
+    border-radius: 15px;
+    margin-bottom: 5px;
+    margin-right: 5px;
 }
 
-.a h1, .a p {
-    margin: 0;
+footer h3, #font {
+    margin: 0
+}
+
+.a {
+    margin: 30px;
 }
 
 .a p {
@@ -30,16 +55,22 @@ body {
     padding: 30px;
     font-size: 35px;
     color: white;
+    font-family: "Dungeon";
 }
 
-* {
+h1, h2, h3, h4, h5, h6, .y a {
     font-family: "Dungeon";
+}
+
+
+* {
+    font-family: "Titillium Web";
     text-decoration: none;
 }
 
 @font-face {
     font-family: "Dungeon";
-    src: url("Dungeon.ttf") format("truetype");
+    src: url("media/Dungeon.ttf") format("truetype");
     font-weight: normal;
     font-style: normal;
     font-display: swap;
