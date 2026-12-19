@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<rss version="2.0" xmlns:atom="http://w3.org">
+
+<channel>
+    <title>TAC News Central</title>
+    <link>https://leftjuice097.github.io/tacnews</link>
+    <description>c</description>
+    <language>en-us</language>
+    <lastBuildDate>Thu, 17 Dec 2026 16:12:00 +0700</lastBuildDate>
+
+    <item>
+        <title>a</title>
+        <link>https://leftjuice097.github.io/tacnews/news/20261206143000.html</link>
+        <guid isPermaLink="true">https://leftjuice097.github.io/tacnews/news/20261206143000.html</guid>
+        <pubDate>Sun, 06 Dec 2026 14:30:00 +0700</pubDate>
+        <description><![CDATA[Wtra]]></description>
+        <author>ncd@tac.invalid (NCD)</author>
+    </item>
+    <item>
+        <title>b</title>
+        <link>https://leftjuice097.github.io/tacnews/news/20261206143000.html</link>
+        <guid isPermaLink="true">https://leftjuice097.github.io/tacnews/news/20261206143000.html</guid>
+        <pubDate>Tue, 1 Dec 2026 17:00:00 +0700</pubDate>
+        <description><![CDATA[hold]]></description>
+        <author>ncd@tac.invalid (NCD)</author>
+    </item>
+</channel>
+</rss>

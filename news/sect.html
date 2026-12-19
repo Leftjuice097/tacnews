@@ -3,10 +3,23 @@
     <head>
         <link rel="stylesheet" href='../style.css'>
         <script src="../loader.js" defer></script>
+        <link rel="icon" type="image/x-icon" href="media/favicon.ico">
     </head>
         <h-r></h-r>
         <div class="a">
             <main id="new"></main>
             <div id="new"></div>
         </div>
+        <footer>
+            <input type="range" id="font" min="16" max="48" value="16">
+            <h3 id="px">Font size: 16px</h3>
+        </footer>
+    <script>
+        var g = document.getElementById("font")
+
+        g.oninput = g.onchange = function() {
+            document.getElementById("new").style.fontSize = this.value + "px"
+            document.getElementById("px").innerText = "Font size: " + this.value + "px"
+        }
+    </script>
 </html>
